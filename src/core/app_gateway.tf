@@ -1,14 +1,4 @@
 locals {
-  listmonk_uuid_pattern = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"
-  listmonk_public_paths = [
-    "/listmonk/subscription/${local.listmonk_uuid_pattern}/${local.listmonk_uuid_pattern}",
-    "/listmonk/public/static/(style\\.css|logo\\.svg|favicon\\.png)",
-    "/listmonk/public/custom\\.(css|js)",
-  ]
-  mcshared_public_paths = concat(
-    ["/auth/.*", "/auth-itn/.*"],
-    var.env == "dev" ? local.listmonk_public_paths : [],
-  )
 
   # List of trusted client certificate names for RTP circuit breaker mTLS
   # To add new certificate write the secret name below.
@@ -518,8 +508,9 @@ module "app_gw_maz" {
           rule_sequence = 1
           conditions = [
             {
+              # First rollout: expose Listmonk through the gateway in DEV only.
               variable    = "var_uri_path"
-              pattern     = "^(${join("|", local.mcshared_public_paths)})$"
+              pattern     = var.env == "dev" ? "(auth/.*|auth-itn/.*|^/listmonk/.*)" : "(auth/.*|auth-itn/.*)"
               ignore_case = true
               negate      = true
             }
