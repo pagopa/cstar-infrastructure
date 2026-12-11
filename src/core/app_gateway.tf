@@ -509,9 +509,9 @@ module "app_gw_maz" {
           rule_sequence = 1
           conditions = [
             {
-              # First rollout: expose Listmonk through the gateway in DEV only.
+              # APIM filters the Listmonk operations under this prefix.
               variable    = "var_uri_path"
-              pattern     = var.env == "dev" ? "(auth/.*|auth-itn/.*|^/listmonk/.*)" : "(auth/.*|auth-itn/.*)"
+              pattern     = "(auth/.*|auth-itn/.*|^/listmonk/.*)"
               ignore_case = true
               negate      = true
             }
